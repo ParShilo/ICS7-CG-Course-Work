@@ -1,3 +1,35 @@
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.synctex.gz(busy)
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ind
+*.ilg
+*.glo
+*.gls
+*.glsdefs
+*.acn
+*.acr
+*.alg
+*.dvi
+*.ps
+*.xdv
+*.bkp
+*.drawio
+
 # Prerequisites
 *.d
 
