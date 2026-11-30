@@ -34,11 +34,7 @@ private:
     int m_tileSize;
 
 public:
-    SoftwareRenderer()
-        : m_shader(std::make_unique<GouraudCameraShader>()),
-          m_tileSize(64)
-    {
-    }
+    explicit SoftwareRenderer(unsigned int numThreads = std::thread::hardware_concurrency()) : m_threadPool(numThreads), m_shader(std::make_unique<GouraudCameraShader>()), m_tileSize(64) {}
 
     void setShader(std::unique_ptr<IShader> shader)
     {

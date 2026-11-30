@@ -1,0 +1,98 @@
+\appendix
+\ssr{ПРИЛОЖЕНИЕ А}
+\renewcommand{\thelstlisting}{А.\arabic{lstlisting}}
+\setcounter{lstlisting}{0}
+
+\begin{lstlisting}[caption={Реализация генерации полигональной сетки единичной сферы}, label={lst:sphere}]
+std::shared_ptr<Mesh> UvSphereTesselator::generate(int approxLevel) const
+{
+    int n = std::max(4, approxLevel);
+    auto mesh = std::make_shared<Mesh>();
+    mesh->reserve(static_cast<size_t>(2 * n * n));
+
+    const float pi = 3.14159265358979323846f;
+    float dTheta = pi / static_cast<float>(n);
+    float dPhi = 2.0f * pi / static_cast<float>(n);
+
+    for (int i = 0; i < n; ++i)
+    {
+        float theta0 = static_cast<float>(i) * dTheta;
+        float theta1 = static_cast<float>(i + 1) * dTheta;
+
+        for (int j = 0; j < n; ++j)
+        {
+            float phi0 = static_cast<float>(j) * dPhi;
+            float phi1 = static_cast<float>(j + 1) * dPhi;
+
+            Vertex p00 = createSphereVertex(theta0, phi0);
+            Vertex p10 = createSphereVertex(theta1, phi0);
+            Vertex p11 = createSphereVertex(theta1, phi1);
+            Vertex p01 = createSphereVertex(theta0, phi1);
+
+            if (i != 0)
+            {
+                mesh->addFace(p00, p01, p10);
+            }
+            if (i != n - 1)
+            {
+                mesh->addFace(p01, p11, p10);
+            }
+        }
+    }
+
+    return mesh;
+}
+\end{lstlisting}
+
+\clearpage
+
+\begin{lstlisting}[caption={Реализация тайловой растеризации с Z-буфером и закраской Гуро}, label={lst:rasterize}]
+void SoftwareRenderer::rasterizeTile(
+    int tileX0, int tileY0, int tileX1, int tileY1, FrameBuffer& fb)
+{
+    for (const auto& tri : m_projectedTris)
+    {
+        if (tri.maxX < tileX0 || tri.minX >= tileX1 ||
+            tri.maxY < tileY0 || tri.minY >= tileY1)
+        {
+            continue;
+        }
+
+        int startX = std::max(tri.minX, tileX0);
+        int endX = std::min(tri.maxX, tileX1 - 1);
+        int startY = std::max(tri.minY, tileY0);
+        int endY = std::min(tri.maxY, tileY1 - 1);
+
+        for (int y = startY; y <= endY; ++y)
+        {
+            uint32_t* colorRow = fb.getColorRow(y);
+            float* zRow = fb.getZRow(y);
+            float py = static_cast<float>(y) + 0.5f;
+
+            for (int x = startX; x <= endX; ++x)
+            {
+                float px = static_cast<float>(x) + 0.5f;
+
+                float w0 = edgeFunction(tri.x[1], tri.y[1], tri.x[2], tri.y[2], px, py);
+                float w1 = edgeFunction(tri.x[2], tri.y[2], tri.x[0], tri.y[0], px, py);
+                float w2 = edgeFunction(tri.x[0], tri.y[0], tri.x[1], tri.y[1], px, py);
+
+                if (w0 >= 0.0f && w1 >= 0.0f && w2 >= 0.0f)
+                {
+                    float alpha = w0 * tri.invArea;
+                    float beta  = w1 * tri.invArea;
+                    float gamma = 1.0f - alpha - beta;
+
+                    float z = alpha * tri.z[0] + beta * tri.z[1] + gamma * tri.z[2];
+                    if (z < zRow[x])
+                    {
+                        zRow[x] = z;
+                        colorRow[x] = m_shader->computePixelColor(
+                            tri.baseColor, tri.intensity, alpha, beta, gamma);
+                    }
+                }
+            }
+        }
+    }
+}
+\end{lstlisting}

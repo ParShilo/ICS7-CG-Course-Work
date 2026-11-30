@@ -11,4 +11,112 @@
 	\label{fig:idef0_a0_decomp}
 \end{figure}
 
+\section{Математические основы алгоритмов}
+
+\subsection*{Формирование полигональной модели молекулы }
+
+Для уменьшения объёма вычислений сначала формируются эталонные полигональные сетки единичной сферы и единичного цилиндра с заданной степенью аппроксимации $N$~\cite{shikin}.
+
+Положение сферы каждого атома в пространстве молекулы задаётся матрицей модели $M_{atom}$, объединяющей масштабирование на радиус атома $R_{atom}$ и перенос в точку центра $\vec{P}_{atom}$~\cite{kanatnikov}:
+\begin{equation}
+	M_{atom} = T(\vec{P}_{atom}) \cdot S(R_{atom}, R_{atom}, R_{atom}).
+	\label{eq:mat_atom}
+\end{equation}
+
+Для связи между атомами в точках $\vec{P}_1$ и $\vec{P}_2$ определяется вектор связи $\vec{V} = \vec{P}_2 - \vec{P}_1$, его длина $L = \Vert{}\vec{V}\Vert{}$ и единичное направление $\vec{d} = \frac{\vec{V}}{L}$. Чтобы совместить ось эталонного цилиндра $\vec{e}_z = (0, 0, 1)^T$ с направлением связи $\vec{d}$, выполняется поворот вокруг оси $\vec{u} = \vec{e}_z \times \vec{d}$ на угол $\alpha = \arccos(\vec{e}_z \cdot \vec{d})$, задаваемый матрицей поворота $R_{align}$~\cite{kanatnikov}.
+
+Для отображения кратных связей ($K_{bond} \in \{2, 3\}$) цилиндры размещаются параллельно друг другу путём сдвига на величину $\delta_k$ вдоль единичного вектора $\vec{n}_\perp$, перпендикулярного вектору связи ($\vec{n}_\perp \cdot \vec{d} = 0$). Итоговая матрица $k$-го цилиндра имеет вид:
+\begin{equation}
+	M_{cyl, k} = T(\vec{P}_1 + \delta_k \vec{n}_\perp) \cdot R_{align} \cdot S(R_c, R_c, L),
+	\label{eq:mat_cyl}
+\end{equation}
+где $R_c$ --- радиус цилиндра, уменьшаемый при увеличении кратности связи.
+
+\subsection*{Пространственные преобразования}
+
+Преобразования выполняются в однородных координатах над каждой вершиной $\vec{v}_{local} = (x, y, z, 1)^T$ треугольника~\cite{rogers, kanatnikov}:
+\begin{enumerate}[label=\arabic*)]
+	\item Мировое пространство. С учётом матрицы объекта $M_{obj}$ и автоматического вращения молекулы вокруг вертикальной оси $OY$ на угол $\varphi$:
+	\begin{equation}
+		\vec{v}_{world} = M_{rot}(\varphi) \cdot M_{obj} \cdot \vec{v}_{local}, \quad
+		M_{rot}(\varphi) =
+		\begin{pmatrix}
+			\cos\varphi & 0 & \sin\varphi & 0 \\
+			0 & 1 & 0 & 0 \\
+			-\sin\varphi & 0 & \cos\varphi & 0 \\
+			0 & 0 & 0 & 1
+		\end{pmatrix}.
+		\label{eq:world_space}
+	\end{equation}
+	На этом этапе выполняется отсечение нелицевых граней по знаку скалярного произведения внешней нормали грани и луча от камеры к вершине (первый этап алгоритма Робертса)~\cite{kurov, rogers}.
+
+	\item Пространство отсечения. Перевод вершин с учётом положения камеры и перспективной проекции выполняется умножением на видовую и проекционную матрицы $M_{vp} = M_{proj} \cdot M_{view}$:
+	\begin{equation}
+		\vec{v}_{clip} = M_{vp} \cdot \vec{v}_{world} = (x_{clip}, y_{clip}, z_{clip}, w_{clip})^T.
+		\label{eq:clip_space}
+	\end{equation}
+
+	\item Экранное пространство. Выполняется перспективное деление для получения нормализованных координат устройства:
+	\begin{equation}
+		x_{ndc} = \frac{x_{clip}}{w_{clip}}, \quad y_{ndc} = \frac{y_{clip}}{w_{clip}}, \quad z_{ndc} = \frac{z_{clip}}{w_{clip}},
+		\label{eq:ndc}
+	\end{equation}
+	после чего координаты переводятся в пиксели окна размером $W \times H$:
+	\begin{equation}
+		x_{scr} = \frac{W}{2}(x_{ndc} + 1), \quad y_{scr} = \frac{H}{2}(1 - y_{ndc}), \quad z_{scr} = z_{ndc}.
+		\label{eq:screen}
+	\end{equation}
+\end{enumerate}
+
+\subsection*{Растеризация, удаление невидимых линий, закраска}
+
+Для растровой развёртки видимого треугольника с экранными вершинами $A, B, C$ рассматриваются пиксели $P(x, y)$ внутри его ограничивающего прямоугольника~\cite{rogers}. Принадлежность точки $P$ треугольнику определяется через её барицентрические координаты $(\alpha, \beta, \gamma)$, вычисляемые как отношения ориентированных площадей:
+\begin{equation}
+	\alpha = \frac{S_{\triangle BCP}}{S_{\triangle ABC}}, \quad
+	\beta = \frac{S_{\triangle CAP}}{S_{\triangle ABC}}, \quad
+	\gamma = 1 - \alpha - \beta.
+	\label{eq:bary}
+\end{equation}
+
+Пиксель принадлежит треугольнику при выполнении условия $\alpha \ge 0$, $\beta \ge 0$, $\gamma \ge 0$. В этом случае его глубина $z(x, y)$ для проверки Z-буфера и интенсивность $I(x, y)$ по методу Гуро вычисляются линейной интерполяцией значений в вершинах~\cite{kurov}:
+\begin{equation}
+	z(x, y) = \alpha z_A + \beta z_B + \gamma z_C, \quad
+	I(x, y) = \alpha I_A + \beta I_B + \gamma I_C.
+	\label{eq:interp}
+\end{equation}
+
+\section{Формальное описание алгоритмов}
+
+Схемы алгоритмов разработаны в соответствии с декомпозицией процесса генерации кадра на рисунке~\ref{fig:idef0_a0_decomp}.
+
+На рисунке~\ref{fig:alg_build_scene} представлена схема алгоритма формирования полигональной модели молекулы (блок A1).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{alg_build_scene.pdf}
+	\caption{Схема алгоритма формирования полигональной модели молекулы}
+	\label{fig:alg_build_scene}
+\end{figure}
+
+На рисунке~\ref{fig:alg_geometry} приведена схема алгоритма пространственных преобразований и отсечения нелицевых граней (блок A2).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{alg_geometry.pdf}
+	\caption{Схема алгоритма пространственных преобразований и отсечения}
+	\label{fig:alg_geometry}
+\end{figure}
+
+На рисунке~\ref{fig:alg_rasterize} представлена схема алгоритма тайловой растровой развёртки с использованием Z-буфера и закраски Гуро (блок A3).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\linewidth]{alg_rasterize.pdf}
+	\caption{Схема алгоритма тайловой растеризации с Z-буфером}
+	\label{fig:alg_rasterize}
+\end{figure}
+
+\section*{Вывод}
+
+В конструкторской части была проведена декомпозиция функциональной модели генерации кадра в нотации IDEF0, описаны математические основы триангуляции, позиционирования примитивов, пространственных преобразований и интерполяции Гуро, а также разработаны схемы ключевых алгоритмов.
 \clearpage

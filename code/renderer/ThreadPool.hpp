@@ -54,7 +54,18 @@ public:
     void parallelFor(int numTasks, const std::function<void(int)>& task)
     {
         if (numTasks <= 0)
+        {
             return;
+        }
+
+        if (m_workers.size() <= 1)
+        {
+            for (int i = 0; i < numTasks; ++i)
+            {
+                task(i);
+            }
+            return;
+        }
 
         {
             std::unique_lock<std::mutex> lock(m_mutex);

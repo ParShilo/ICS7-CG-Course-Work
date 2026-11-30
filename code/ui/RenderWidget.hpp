@@ -72,7 +72,7 @@ protected:
 private slots:
     void onTimerTick()
     {
-        m_rotationAngle += 0.02f;
+        m_rotationAngle += 0.015f;
         if (m_rotationAngle > 6.2831853f)
         {
             m_rotationAngle -= 6.2831853f;

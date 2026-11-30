@@ -16,7 +16,7 @@ find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 find_package(Threads REQUIRED)
 
-include_directories(src)
+include_directories(code)
 
 add_executable(MoleculeVisualizer
     code/main.cpp
@@ -41,5 +41,13 @@ add_executable(MoleculeVisualizer
 
 target_link_libraries(MoleculeVisualizer PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
+    Threads::Threads
+)
+
+add_executable(Benchmark
+    code/benchmark.cpp
+)
+
+target_link_libraries(Benchmark PRIVATE
     Threads::Threads
 )

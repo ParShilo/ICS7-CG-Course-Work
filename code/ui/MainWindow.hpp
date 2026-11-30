@@ -23,8 +23,7 @@ private:
     std::vector<Molecule> m_molecules;
 
 public:
-    explicit MainWindow(QWidget* parent = nullptr)
-        : QMainWindow(parent)
+    explicit MainWindow(QWidget* parent = nullptr) : QMainWindow(parent)
     {
         setWindowTitle("Визуализация трёхмерных молекулярных моделей");
         resize(1080, 740);
@@ -41,13 +40,10 @@ public:
         controlPanel->setFixedWidth(300);
         QVBoxLayout* panelLayout = new QVBoxLayout(controlPanel);
 
-        // Выбор молекулярного соединения из предустановленного списка
         QLabel* molLabel = new QLabel("Химическое соединение:", controlPanel);
         m_moleculeCombo = new QComboBox(controlPanel);
         for (const auto& mol : m_molecules)
-        {
             m_moleculeCombo->addItem(QString::fromStdString(mol.getName()));
-        }
 
         m_approxValueLabel = new QLabel("Степень аппроксимации (N): 18", controlPanel);
 
