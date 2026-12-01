@@ -23,7 +23,7 @@ private:
     std::vector<Molecule> m_molecules;
 
 public:
-    explicit MainWindow(QWidget* parent = nullptr) : QMainWindow(parent)
+    explicit MainWindow(unsigned int numThreads = std::thread::hardware_concurrency(), QWidget* parent = nullptr) : QMainWindow(parent)
     {
         setWindowTitle("Визуализация трёхмерных молекулярных моделей");
         resize(1080, 740);
@@ -33,7 +33,7 @@ public:
         QWidget* centralWidget = new QWidget(this);
         QHBoxLayout* mainLayout = new QHBoxLayout(centralWidget);
 
-        m_renderWidget = new RenderWidget(this);
+        m_renderWidget = new RenderWidget(numThreads, this);
         mainLayout->addWidget(m_renderWidget, 1);
 
         QGroupBox* controlPanel = new QGroupBox("Параметры визуализации", this);

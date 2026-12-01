@@ -26,9 +26,7 @@ private:
     float m_rotationAngle;
 
 public:
-    explicit RenderWidget(QWidget* parent = nullptr)
-        : QWidget(parent),
-          m_rotationAngle(0.0f)
+    explicit RenderWidget(unsigned int numThreads = std::thread::hardware_concurrency(), QWidget* parent = nullptr) : QWidget(parent), m_renderer(numThreads), m_rotationAngle(0.0f)
     {
         setMinimumSize(640, 480);
 
