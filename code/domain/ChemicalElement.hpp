@@ -41,13 +41,13 @@ public:
         switch (type)
         {
             case ElementType::Hydrogen:
-                return ChemicalElement(type, 0.32f, Color(245, 247, 252));
+                return ChemicalElement(type, 0.32f, Color(240, 240, 240));
             case ElementType::Carbon:
-                return ChemicalElement(type, 0.50f, Color(46, 184, 138));
+                return ChemicalElement(type, 0.50f, Color(95, 95, 95));
             case ElementType::Nitrogen:
-                return ChemicalElement(type, 0.48f, Color(65, 130, 245));
+                return ChemicalElement(type, 0.48f, Color(48, 80, 248));
             case ElementType::Oxygen:
-                return ChemicalElement(type, 0.46f, Color(238, 68, 68));
+                return ChemicalElement(type, 0.46f, Color(230, 45, 45));
             default:
                 return ChemicalElement(type, 0.45f, Color(190, 195, 205));
         }

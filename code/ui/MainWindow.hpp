@@ -95,14 +95,10 @@ private slots:
         int molIdx = m_moleculeCombo->currentIndex();
         int approxLevel = m_approxSlider->value();
 
-        m_approxValueLabel->setText(
-            QString("Степень аппроксимации (N): %1").arg(approxLevel)
-        );
+        m_approxValueLabel->setText(QString("Степень аппроксимации (N): %1").arg(approxLevel));
 
         if (molIdx >= 0 && static_cast<size_t>(molIdx) < m_molecules.size())
-        {
             m_renderWidget->loadMolecule(m_molecules[molIdx], approxLevel);
-        }
     }
 };
 

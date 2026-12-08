@@ -39,33 +39,23 @@ public:
     void setShader(std::unique_ptr<IShader> shader)
     {
         if (shader)
-        {
             m_shader = std::move(shader);
-        }
     }
 
-    void renderScene(
-        const Scene& scene,
-        const Camera& camera,
-        float sceneRotationY,
-        FrameBuffer& frameBuffer)
+    void renderScene(const Scene& scene, const Camera& camera, float sceneRotationY, FrameBuffer& frameBuffer)
     {
         int width = frameBuffer.getWidth();
         int height = frameBuffer.getHeight();
         if (width <= 0 || height <= 0)
-        {
             return;
-        }
 
-        // Блок A2: Пространственные преобразования и отсечение нелицевых граней
         processGeometry(scene, camera, sceneRotationY, width, height);
 
-        // Блок A3: Многопоточная тайловая растеризация с Z-буфером
         int tilesX = (width + m_tileSize - 1) / m_tileSize;
         int tilesY = (height + m_tileSize - 1) / m_tileSize;
         int totalTiles = tilesX * tilesY;
 
-        const uint32_t backgroundColor = 0xFF1E2229u;
+        const uint32_t backgroundColor = 0xFF000000u;
 
         m_threadPool.parallelFor(totalTiles, [&](int tileIdx)
         {
@@ -111,9 +101,7 @@ private:
         {
             const auto& meshPtr = obj.getMesh();
             if (!meshPtr)
-            {
                 continue;
-            }
 
             Mat4 worldMat = sceneRotMat * obj.getModelMatrix();
             Mat4 worldNormalMat = sceneRotMat * obj.getNormalMatrix();

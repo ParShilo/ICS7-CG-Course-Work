@@ -29,7 +29,6 @@ public:
     explicit RenderWidget(unsigned int numThreads = std::thread::hardware_concurrency(), QWidget* parent = nullptr) : QWidget(parent), m_renderer(numThreads), m_rotationAngle(0.0f)
     {
         setMinimumSize(640, 480);
-
         connect(&m_rotationTimer, &QTimer::timeout, this, &RenderWidget::onTimerTick);
         m_rotationTimer.start(16);
     }
@@ -49,14 +48,10 @@ protected:
         int w = width();
         int h = height();
         if (w <= 0 || h <= 0)
-        {
             return;
-        }
 
         if (m_image.width() != w || m_image.height() != h)
-        {
             m_image = QImage(w, h, QImage::Format_ARGB32);
-        }
 
         uint32_t* rawPixels = reinterpret_cast<uint32_t*>(m_image.bits());
         m_frameBuffer.attach(w, h, rawPixels);
@@ -72,9 +67,7 @@ private slots:
     {
         m_rotationAngle += 0.015f;
         if (m_rotationAngle > 6.2831853f)
-        {
             m_rotationAngle -= 6.2831853f;
-        }
         update();
     }
 };

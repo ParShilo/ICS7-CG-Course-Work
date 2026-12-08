@@ -29,53 +29,69 @@
 
 \section{Функциональное тестирование}
 
-Функциональное тестирование проводилось методом визуальной оценки сформированных кадров на наборе сценариев, проверяющих выполнение всех требований технического задания:
+Функциональное тестирование проводилось методом визуальной оценки сформированных кадров. Были проверены все шесть предустановленных соединений и изменение степени аппроксимации:
 \begin{enumerate}[label=\arabic*)]
-	\item корректность построения простой тетраэдрической молекулы с одинарными связями и различающимися радиусами и цветами элементов (метан, рисунок~\ref{fig:test_methane});
-	\item отображение кратных связей параллельными цилиндрами и плоской ароматической структуры (бензол, рисунок~\ref{fig:test_benzene});
-	\item корректное удаление невидимых поверхностей при взаимном перекрытии большого числа атомов и связей в объёмном каркасе (адамантан, рисунок~\ref{fig:test_adamantane});
-	\item визуализация соединения с четырьмя различными химическими элементами и комбинацией одинарных и двойных связей (кофеин, рисунок~\ref{fig:test_caffeine});
-	\item влияние степени полигональной аппроксимации $N$ на сглаженность сфер и цилиндров (сравнение при $N = 5$ и $N = 18$, рисунок~\ref{fig:test_approx}).
+	\item метан --- простая молекула с одинарными связями (рисунок~\ref{fig:test_methane});
+	\item этилен --- молекула с двойной связью (рисунок~\ref{fig:test_ethylene});
+	\item бензол --- плоское кольцо с одинарными и двойными связями (рисунок~\ref{fig:test_benzene});
+	\item циклогексан --- неплоская циклическая структура (рисунок~\ref{fig:test_cyclohexane});
+	\item адамантан --- объёмный каркас с перекрытием атомов и связей (рисунок~\ref{fig:test_adamantane});
+	\item кофеин --- соединение с четырьмя типами элементов (рисунок~\ref{fig:test_caffeine});
+	\item изменение степени аппроксимации $N$ на примере метана при $N = 5$ и $N = 18$ (рисунок~\ref{fig:test_approx}).
 \end{enumerate}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\linewidth]{methane.png}
-	\caption{Окно программы: визуализация молекулы метана ($N = 18$)}
+	\includegraphics[width=0.7\linewidth]{methane_.png}
+	\caption{Визуализация молекулы метана ($N = 18$)}
 	\label{fig:test_methane}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\linewidth]{benzene.png}
-	\caption{Визуализация молекулы бензола с чередованием одинарных и двойных связей}
+	\includegraphics[width=0.7\linewidth]{ethylene_.png}
+	\caption{Визуализация молекулы этилена ($N = 18$)}
+	\label{fig:test_ethylene}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{benzene_.png}
+	\caption{Визуализация молекулы бензола ($N = 18$)}
 	\label{fig:test_benzene}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\linewidth]{adamantane.png}
-	\caption{Визуализация объёмного каркаса молекулы адамантана}
+	\includegraphics[width=0.7\linewidth]{cyclohexane_.png}
+	\caption{Визуализация молекулы циклогексана ($N = 18$)}
+	\label{fig:test_cyclohexane}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{adamantane_.png}
+	\caption{Визуализация молекулы адамантана ($N = 18$)}
 	\label{fig:test_adamantane}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\linewidth]{caffeine.png}
-	\caption{Визуализация молекулы кофеина с четырьмя типами химических элементов}
+	\includegraphics[width=0.7\linewidth]{caffeine_.png}
+	\caption{Визуализация молекулы кофеина ($N = 18$)}
 	\label{fig:test_caffeine}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.48\linewidth]{approx_low.png}
+	\includegraphics[width=0.48\linewidth]{approx_low_.png}
 	\hfill
-	\includegraphics[width=0.48\linewidth]{approx_high.png}
-	\caption{Сравнение степени полигональной аппроксимации метана: слева $N = 5$, справа $N = 18$}
+	\includegraphics[width=0.48\linewidth]{approx_high_.png}
+	\caption{Сравнение степени аппроксимации метана: слева $N = 5$, справа $N = 18$}
 	\label{fig:test_approx}
 \end{figure}
 
-Все функциональные тесты пройдены успешно: геометрические пропорции молекул, цвета и радиусы атомов, кратность связей, перекрытие поверхностей и автоматическое вращение соответствуют требованиям технического задания.
+Все функциональные тесты пройдены успешно: все шесть соединений отображаются корректно, цвета и радиусы атомов, кратность связей, перекрытие поверхностей и регулировка степени аппроксимации соответствуют требованиям.
 
 \section*{Вывод}
 

@@ -43,27 +43,19 @@ public:
         m_cvStart.notify_all();
 
         for (auto& worker : m_workers)
-        {
             if (worker.joinable())
-            {
                 worker.join();
-            }
-        }
     }
 
     void parallelFor(int numTasks, const std::function<void(int)>& task)
     {
         if (numTasks <= 0)
-        {
             return;
-        }
 
         if (m_workers.size() <= 1)
         {
             for (int i = 0; i < numTasks; ++i)
-            {
                 task(i);
-            }
             return;
         }
 
